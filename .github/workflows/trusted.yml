@@ -1,0 +1,15 @@
+name: trusted
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {required: true}
+      kind: {required: true}
+permissions: {statuses: write, checks: write}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$K" = status ]; then gh api "repos/$GITHUB_REPOSITORY/statuses/$S" -f state=failure -f context=scan -f description="secret found"
+          else gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name=scan -f head_sha="$S" -f status=completed -f conclusion=failure; fi
+        env: {K: "${{ inputs.kind }}", S: "${{ inputs.sha }}", GH_TOKEN: "${{ github.token }}"}
